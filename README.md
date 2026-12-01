@@ -49,7 +49,7 @@
 
 Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
-> Fork patches live on [`main`](https://github.com/npv12/Zen-Nebula/tree/main). The marketplace steps below install upstream Nebula, not this fork. There is no fork release or fork-owned updater yet; keep automatic updates disabled for local patched installs. The opaque-page configuration in step 3 applies after installing this fork.
+> Fork patches live on [`main`](https://github.com/npv12/Zen-Nebula/tree/main). The marketplace steps below install upstream Nebula, not this fork. Download the macOS update package from the [shared installers release](https://github.com/npv12/Sine/releases/tag/macos-2026.12.1). Keep automatic updates disabled for patched installs. The opaque-page configuration in step 3 applies after installing this fork.
 
 For macOS, the native **Nebula Update.pkg** builder is maintained with the [shared installer source in npv12/Sine](https://github.com/npv12/Sine/tree/main/scripts/macos). It updates an existing Sine-managed Nebula installation and preserves your theme configuration.
 
