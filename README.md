@@ -49,7 +49,9 @@
 
 Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
-> Fork patches live on the [`zen-1.25b` branch](https://github.com/npv12/Zen-Nebula/tree/zen-1.25b). The marketplace steps below install upstream Nebula, not this fork. There is no fork release or fork-owned updater yet; keep automatic updates disabled for local patched installs. The opaque-page configuration in step 3 applies after installing this branch.
+> Fork patches live on [`main`](https://github.com/npv12/Zen-Nebula/tree/main). The marketplace steps below install upstream Nebula, not this fork. There is no fork release or fork-owned updater yet; keep automatic updates disabled for local patched installs. The opaque-page configuration in step 3 applies after installing this fork.
+
+For macOS, the native **Nebula Update.pkg** builder is maintained with the [shared installer source in npv12/Sine](https://github.com/npv12/Sine/tree/main/scripts/macos). It updates an existing Sine-managed Nebula installation and preserves your theme configuration.
 
 This fork follows Zen's native gradient picker and media-card player. It does not patch the retired gradient-opacity API or add custom media cover art.
 
