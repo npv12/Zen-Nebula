@@ -27,7 +27,7 @@ tab[label$=".pdf"] .tab-label-container {
   }
 
   /* Hide legacy container line */
-  .tab-context-line {
+  .tabbrowser-tab:not([zen-essential="true"]) .tab-context-line {
     display: none !important;
   }
 
@@ -36,7 +36,8 @@ tab[label$=".pdf"] .tab-label-container {
   }
 
   /* Container gradient only for container tabs, on ::before */
-  .tabbrowser-tab[usercontextid] .tab-background::before {
+  .tabbrowser-tab[usercontextid]:not([zen-essential="true"])
+    .tab-background::before {
     content: "" !important;
     position: absolute !important;
     inset: 0 !important;
@@ -59,7 +60,11 @@ tab[label$=".pdf"] .tab-label-container {
   }
 
   /* Dimmed state */
-  .tabbrowser-tab[usercontextid]:not([selected], [visuallyselected])
+  .tabbrowser-tab[usercontextid]:not(
+      [selected],
+      [visuallyselected],
+      [zen-essential="true"]
+    )
     .tab-background::before {
     width: 50% !important;
     opacity: 0.5 !important;
@@ -68,7 +73,8 @@ tab[label$=".pdf"] .tab-label-container {
   /* Disable ONLY the gradient overlay (before) when glow pref = 1 or 2 AND tab is selected */
   @media (-moz-pref("nebula-active-tab-glow", 1)),
     (-moz-pref("nebula-active-tab-glow", 2)) {
-    .tabbrowser-tab[selected="true"][usercontextid] .tab-background::before {
+    .tabbrowser-tab[selected="true"][usercontextid]:not([zen-essential="true"])
+      .tab-background::before {
       display: none !important;
     }
   }
@@ -102,7 +108,7 @@ tab[label$=".pdf"] .tab-label-container {
 }
 
 /* Gradient overlay (right side) */
-.tabbrowser-tab .tab-background::before {
+.tabbrowser-tab:not([zen-essential="true"]) .tab-background::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -157,7 +163,7 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
 /* ------------------- Tab Backgrounds ------------------- */
 
-.tabbrowser-tab {
+.tabbrowser-tab:not([zen-essential="true"]) {
   .tab-background {
     border-radius: var(--nebula-border-radius) !important;
     position: relative !important;
@@ -226,8 +232,14 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
 /* ------------------- Active Tab Glow ------------------- */
 
-.tabbrowser-tab[selected="true"]:not([multiselected="true"]),
-.tabbrowser-tab[visuallyselected="true"]:not([multiselected="true"]) {
+.tabbrowser-tab[selected="true"]:not(
+    [multiselected="true"],
+    [zen-essential="true"]
+  ),
+.tabbrowser-tab[visuallyselected="true"]:not(
+    [multiselected="true"],
+    [zen-essential="true"]
+  ) {
   /* Exclude essentials tabs and multi selected tabs */
 
   @media (-moz-pref("nebula-active-tab-glow", 1)) {
@@ -282,7 +294,8 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
 /* ------------------- Multi Selected Tab Glow ------------------- */
 
-.tabbrowser-tab[multiselected="true"] .tab-background {
+.tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
+  .tab-background {
   position: relative !important;
   overflow: visible !important;
   background-color: var(--nebula-color-selected) !important;
@@ -292,7 +305,8 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
     box-shadow 0.3s ease !important;
 }
 
-.tabbrowser-tab[multiselected="true"] .tab-background::after {
+.tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
+  .tab-background::after {
   content: "";
   position: absolute;
   inset: 3px;
@@ -321,7 +335,7 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
 /* Collapsed toolbar state */
 html[nebula-collapsed-toolbar]
-  .tabbrowser-tab[multiselected="true"]
+  .tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
   .tab-background::after {
   inset: 2px 6px;
   width: calc(100% - 12px);
@@ -330,13 +344,15 @@ html[nebula-collapsed-toolbar]
 
 /* Gradient Style Variations */
 @media (-moz-pref("nebula-glow-gradient", 0)) {
-  .tabbrowser-tab[multiselected="true"] .tab-background::after {
+  .tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
+    .tab-background::after {
     display: none;
   }
 }
 
 @media (-moz-pref("nebula-glow-gradient", 2)) {
-  .tabbrowser-tab[multiselected="true"] .tab-background::after {
+  .tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
+    .tab-background::after {
     background: linear-gradient(
       45deg,
       light-dark(#ddd, #fff),
@@ -351,7 +367,8 @@ html[nebula-collapsed-toolbar]
 }
 
 @media (-moz-pref("nebula-glow-gradient", 3)) {
-  .tabbrowser-tab[multiselected="true"] .tab-background::after {
+  .tabbrowser-tab[multiselected="true"]:not([zen-essential="true"])
+    .tab-background::after {
     background: linear-gradient(
       45deg,
       #ff8a00,
@@ -377,13 +394,13 @@ html[nebula-collapsed-toolbar]
 
 /* ----------------------- Tab Hover Gradient ----------------------- */
 
-.tabbrowser-tab {
+.tabbrowser-tab:not([zen-essential="true"]) {
   position: relative;
   overflow: hidden;
   border-radius: calc(var(--nebula-border-radius) + 1px);
 }
 
-.tabbrowser-tab::before {
+.tabbrowser-tab:not([zen-essential="true"])::before {
   content: "";
   position: absolute;
   inset: 3px;
@@ -456,8 +473,8 @@ html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
 }
 
 .tabbrowser-tab:has(.tab-close-button:hover, .tab-reset-button:hover)::before,
-#zen-essentials-container .tabbrowser-tab[selected]::before,
-#zen-essentials-container .tabbrowser-tab[selected]:active::before {
+.zen-essentials-container .tabbrowser-tab[selected]::before,
+.zen-essentials-container .tabbrowser-tab[selected]:active::before {
   opacity: 0 !important;
 }
 
@@ -465,7 +482,7 @@ html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
   transform: scale(0.95);
 }
 
-#zen-essentials-container .tabbrowser-tab:active::before {
+.zen-essentials-container .tabbrowser-tab:active::before {
   transform: none !important;
 }
 
@@ -483,7 +500,6 @@ html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
 /* -------------------- Split View Container Outline -------------------- */
 
 #tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer {
-  outline: none !important;
   transition: box-shadow 0.35s ease !important;
   box-shadow:
     0 0 0 2px light-dark(rgb(0 0 0 / 0%), rgb(255 255 255 / 0%)),
@@ -506,7 +522,6 @@ tab-group[split-view-group] .tab-group-container {
   position: relative;
   transform: scale(1);
   border-radius: 13px !important;
-  background-color: transparent !important;
   box-shadow: 0 0 8px rgb(0 0 0 / 0%) !important;
   transition:
     background-color 0.3s ease-out,

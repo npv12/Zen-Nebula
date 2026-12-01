@@ -286,7 +286,7 @@
   },
   {
     "type": "separator",
-    "label": "🌌 UI &  Website Tint",
+    "label": "UI & Empty View Tint",
     "margin": "15px 0 15px 0"
   },
   {
@@ -306,14 +306,14 @@
   {
     "type": "string",
     "property": "var-nebula-website-tint-light",
-    "label": "Website Tint (light)",
+    "label": "Empty View Tint (light)",
     "defaultValue": "rgba(255,255,255,0)",
     "placeholder": "rgba(255,255,255,0)"
   },
   {
     "type": "string",
     "property": "var-nebula-website-tint-dark",
-    "label": "Website Tint (dark)",
+    "label": "Empty View Tint (dark)",
     "defaultValue": "rgba(0,0,0,0)",
     "placeholder": "rgba(0,0,0,0)"
   },

@@ -16,14 +16,12 @@
 
   :root[nebula-single-toolbar] #tabbrowser-tabs {
     min-width: 100% !important;
-    height: calc(100% - 27px) !important;
     transform: translateY(-1px) !important;
   }
 
   :root[nebula-multi-toolbar] #tabbrowser-tabs,
   :root[nebula-collapsed-toolbar] #tabbrowser-tabs {
     min-width: 100% !important;
-    height: calc(100% - 27px) !important;
     transform: translateY(2.5px) !important;
   }
 
@@ -33,21 +31,36 @@
     gap: calc(var(--zen-toolbox-padding) - 3px) !important;
   }
 
-  #TabsToolbar-customization-target #Zen-tabs-wrapper {
-    max-height: 700px !important;
-  }
-
-  #TabsToolbar-customization-target .unified-extensions-item-action-button {
+  :is(
+      #TabsToolbar-customization-target,
+      #zen-sidebar-top-buttons-customization-target,
+      #zen-overflow-extensions-list
+    )
+    .unified-extensions-item-action-button {
     padding: 0 !important;
   }
 
-  #TabsToolbar-customization-target .unified-extensions-item {
+  :is(
+      #TabsToolbar-customization-target,
+      #zen-sidebar-top-buttons-customization-target,
+      #zen-overflow-extensions-list
+    )
+    .unified-extensions-item {
     margin-inline: 2px !important;
     padding: 0 !important;
     height: 32px !important;
     width: 32px !important;
     flex-grow: 1 !important;
     order: -1 !important;
+  }
+
+  :is(
+      #TabsToolbar-customization-target,
+      #zen-sidebar-top-buttons-customization-target,
+      #zen-overflow-extensions-list,
+      #urlbar
+    )
+    .unified-extensions-item {
     background-color: var(--nebula-color) !important;
     box-shadow: 0 0 3px transparent !important;
     border-radius: calc(var(--nebula-border-radius) - 0.5px) !important;
@@ -56,7 +69,13 @@
       box-shadow 0.3s ease !important;
   }
 
-  #TabsToolbar-customization-target .unified-extensions-item:hover {
+  :is(
+      #TabsToolbar-customization-target,
+      #zen-sidebar-top-buttons-customization-target,
+      #zen-overflow-extensions-list,
+      #urlbar
+    )
+    .unified-extensions-item:hover {
     background-color: var(--nebula-color-hover) !important;
     box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
   }

@@ -54,17 +54,7 @@ button.zen-workspace-creation-profile,
 
 /* ----------------------------- Workspace Button ---------------------------- */
 
-/* Necessary fix to prevent button resizing */
-#zen-workspaces-button toolbarbutton {
-  flex-shrink: 0 !important;
-  width: auto !important;
-  max-width: none !important;
-  min-width: 26px !important;
-}
-
 #zen-workspaces-button {
-  container-type: initial !important;
-  width: auto !important;
   padding: 3px !important;
   border-radius: calc(var(--nebula-border-radius) - 2px) !important;
   transition:
@@ -72,7 +62,21 @@ button.zen-workspace-creation-profile,
     background-color 0.3s ease;
 }
 
-#zen-workspaces-button .subviewbutton {
+:root:is([zen-sidebar-expanded="true"], [zen-single-toolbar="true"])
+  #zen-workspaces-button {
+  min-width: 0 !important;
+  max-width: 100%;
+
+  &:not([icons-overflow]) {
+    width: fit-content !important;
+  }
+
+  toolbarbutton {
+    max-width: 30px !important;
+  }
+}
+
+#zen-workspaces-button toolbarbutton {
   border-radius: calc(var(--nebula-border-radius) - 4.5px) !important;
   font-size: 16px !important;
   opacity: 0.75 !important;
@@ -84,26 +88,25 @@ button.zen-workspace-creation-profile,
     transform 0.2s ease !important;
 }
 
-#zen-workspaces-button .subviewbutton:hover {
+#zen-workspaces-button toolbarbutton:hover {
   filter: grayscale(0%) !important;
   opacity: 0.9 !important;
 }
 
-#zen-workspaces-button .subviewbutton:hover > img,
-#zen-workspaces-button .subviewbutton:hover > svg {
+#zen-workspaces-button toolbarbutton:hover .zen-workspace-icon {
   opacity: 1 !important;
 }
 
-#zen-workspaces-button .subviewbutton:active {
+#zen-workspaces-button toolbarbutton:active {
   filter: grayscale(0%) !important;
   transform: scale(0.85) !important;
 }
 
-#zen-workspaces-button .subviewbutton:active:hover {
+#zen-workspaces-button toolbarbutton:active:hover {
   transform: scale(0.9) !important;
 }
 
-#zen-workspaces-button .subviewbutton[active] {
+#zen-workspaces-button toolbarbutton[active="true"] {
   position: relative;
   overflow: hidden !important;
   filter: grayscale(0%) !important;
@@ -125,7 +128,7 @@ button.zen-workspace-creation-profile,
     box-shadow: 0 2px 12px var(--nebula-color-shadow) !important;
   }
 
-  #zen-workspaces-button .subviewbutton {
+  #zen-workspaces-button toolbarbutton {
     --toolbarbutton-hover-background: color-mix(
       in srgb,
       var(--zen-branding-bg-reverse) 10%,
@@ -133,18 +136,18 @@ button.zen-workspace-creation-profile,
     ) !important;
   }
 
-  #zen-workspaces-button .subviewbutton:hover {
+  #zen-workspaces-button toolbarbutton:hover {
     background-color: light-dark(
       rgb(255 255 255 / 0%),
       rgb(100 100 100 / 0%)
     ) !important;
   }
 
-  #zen-workspaces-button .subviewbutton:active {
+  #zen-workspaces-button toolbarbutton:active {
     background-color: var(--toolbarbutton-active-background) !important;
   }
 
-  #zen-workspaces-button .subviewbutton[active] {
+  #zen-workspaces-button toolbarbutton[active="true"] {
     background-color: light-dark(
       rgb(255 255 255 / 12%),
       rgb(255 255 255 / 7%)
@@ -160,7 +163,6 @@ button.zen-workspace-creation-profile,
   #zen-workspaces-button {
     height: 30px !important;
     position: relative !important;
-    overflow: visible !important;
     z-index: 1;
   }
 
@@ -170,7 +172,7 @@ button.zen-workspace-creation-profile,
     width: 30px !important;
   }
 
-  #zen-workspaces-button .subviewbutton {
+  #zen-workspaces-button toolbarbutton {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -178,13 +180,12 @@ button.zen-workspace-creation-profile,
     border-radius: 12px !important;
     font-size: 1.25em !important;
     transform: scale(1) !important;
-    transform-origin: bottom center !important;
+    transform-origin: center !important;
     transition:
       transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
       filter 0.35s ease,
       opacity 0.3s ease-out,
       color 0.3s ease-out !important;
-    color: transparent !important;
     background-color: transparent !important;
     box-shadow: none !important;
     animation: none !important;
@@ -192,23 +193,23 @@ button.zen-workspace-creation-profile,
     --toolbarbutton-hover-background: unset !important;
   }
 
-  #zen-workspaces-button .subviewbutton:hover {
+  #zen-workspaces-button toolbarbutton:hover {
     transform: scale(1.4) !important;
     opacity: 1 !important;
     z-index: 3 !important;
     color: inherit !important;
   }
 
-  #zen-workspaces-button .subviewbutton:active {
+  #zen-workspaces-button toolbarbutton:active {
     transform: scale(1) !important;
     filter: grayscale(var(--nebula-workspace-grayscale, 100%)) !important;
   }
 
-  #zen-workspaces-button .subviewbutton:active:hover {
+  #zen-workspaces-button toolbarbutton:active:hover {
     transform: scale(1) !important;
   }
 
-  #zen-workspaces-button .subviewbutton[active] {
+  #zen-workspaces-button toolbarbutton[active="true"] {
     background-color: transparent !important;
     box-shadow: none !important;
     overflow: unset !important;
@@ -218,9 +219,11 @@ button.zen-workspace-creation-profile,
   }
 
   /* Sibling hover effects */
-  #zen-workspaces-button .subviewbutton:hover + .subviewbutton:not([active]),
   #zen-workspaces-button
-    .subviewbutton:has(+ .subviewbutton:hover):not([active]) {
+    toolbarbutton:hover
+    + toolbarbutton:not([active="true"]),
+  #zen-workspaces-button
+    toolbarbutton:has(+ toolbarbutton:hover):not([active="true"]) {
     transform: scale(1.15) !important;
     opacity: 0.9 !important;
     z-index: 2 !important;
@@ -230,11 +233,13 @@ button.zen-workspace-creation-profile,
   }
 
   #zen-workspaces-button
-    .subviewbutton:hover
-    + .subviewbutton
-    + .subviewbutton:not([active]),
+    toolbarbutton:hover
+    + toolbarbutton
+    + toolbarbutton:not([active="true"]),
   #zen-workspaces-button
-    .subviewbutton:has(+ .subviewbutton + .subviewbutton:hover):not([active]) {
+    toolbarbutton:has(+ toolbarbutton + toolbarbutton:hover):not(
+      [active="true"]
+    ) {
     transform: scale(1) !important;
     opacity: 0.85 !important;
     z-index: 1 !important;
@@ -243,28 +248,9 @@ button.zen-workspace-creation-profile,
       opacity 0.3s ease-out;
   }
 
-  #zen-workspaces-button .subviewbutton[active]:hover {
+  #zen-workspaces-button toolbarbutton[active="true"]:hover {
     transform: scale(1.2) !important;
     z-index: 2 !important;
-  }
-
-  /* Indicator dot */
-  #zen-workspaces-button .subviewbutton::before {
-    content: "•";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -56.5%);
-    font-size: 2em;
-    color: light-dark(white, rgb(255 255 255 / 35%));
-    opacity: 1;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-
-  #zen-workspaces-button .subviewbutton:hover::before,
-  #zen-workspaces-button .subviewbutton[active]::before {
-    opacity: 0;
   }
 }
 

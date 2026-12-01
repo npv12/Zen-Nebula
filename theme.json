@@ -20,6 +20,6 @@
       "include": ["chrome://browser/content/browser.xhtml"]
     }
   },
-  "tags": ["content", "chrome", "minimal"],
+  "tags": ["chrome", "minimal"],
   "fork": ["zen"]
 }

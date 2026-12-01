@@ -49,6 +49,12 @@
 
 Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
+> Fork patches live on the [`zen-1.25b` branch](https://github.com/npv12/Zen-Nebula/tree/zen-1.25b). The marketplace steps below install upstream Nebula, not this fork. There is no fork release or fork-owned updater yet; keep automatic updates disabled for local patched installs. The opaque-page configuration in step 3 applies after installing this branch.
+
+This fork follows Zen's native gradient picker and media-card player. It does not patch the retired gradient-opacity API or add custom media cover art.
+
+Essential tabs keep Zen's native favicon-colored selection edge instead of Nebula's glow. The standalone settings window stays opaque, and expanded workspace buttons use tighter spacing.
+
 1. 📝 **Install Sine**
    - Go to [Sine's Github](https://github.com/CosmoCreeper/Sine/tree/main) and follow its installation process.
    - This includes downloading and setting up FX-Autoconfig using the auto installer or manual installation.
@@ -59,10 +65,12 @@ Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
    ![image](https://github.com/user-attachments/assets/a6a88c52-011f-46aa-b4be-1f8fd147ac8c)
 
-3. ⚙️ **Enable Transparent Tabs**
+3. **Keep web pages opaque**
    - Go to `about:config` in Zen.
    - Search for `browser.tabs.allow_transparent_browser`.
-   - If visible, set it to `true`.
+   - Set it to `false`, including when upgrading from upstream Nebula, then restart Zen.
+   - This fork styles browser UI only. It does not load Nebula's website, settings-page, or PDF styles.
+   - Sidebar glass and Zen's empty workspace view remain transparent. Ordinary blank/new-tab pages use Zen's normal page background.
 
 4. 🖼️ **Install Wallpapers (Optional)**
    - Download `wallpapers.zip` from this [Link](https://github.com/JustAdumbPrsn/Zen-Nebula/releases/download/v3.1/Wallpapers.rar).
@@ -75,8 +83,8 @@ Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
 ###
 
-- Nebula features a `Nebula-config.css` file inside the Nebula folder — it allows users to customize Nebula to their own liking!
-- Want to change/disable certain animations? You can do that as well by reading the clear instructions in the `Nebula-config.css` file.
+- Nebula features a `nebula/config.css` file for customizing its appearance.
+- Animation and feature preferences are available through Sine's mod settings.
 - There are lots of inbuilt mods which Nebula has baked in — for example, the `nogaps` mod removes the gap/border from the website window.
 - Here is a list of configs which you can change through `about:config`
 - **Note:** If you are on Sine version of Nebula, you can click this settings icon on Nebula mod to change its preferences ![image](https://github.com/user-attachments/assets/bad610a8-fc19-454d-acd3-6eb325e11959)
@@ -141,124 +149,17 @@ Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
 ###
 
-<h3 align="left">4. Add the Firefox extension Bonjourrr</h3>
+<h3 align="left">4. Using pinned extensions</h3>
 
 ###
 
-<p align="left">• Go to "https://addons.mozilla.org/en-US/firefox/addon/bonjourr-startpage/" and install this extension.<br><br>• The new tab must be replaced by this now. On the bottom right, you will see a settings button for new tab. Change the settings to these:</p>
-
-| ![image](https://github.com/user-attachments/assets/e7e27035-6e2b-4006-abf7-091a103536f9) | ![image](https://github.com/user-attachments/assets/d8fb107f-1247-4a3e-8026-619311e2dee5) | ![image](https://github.com/user-attachments/assets/724abcd8-a9f0-4d76-a054-3d76e3c7db60) |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-
-###
-
-<p align="left">• In the section where it says "Add custom CSS", add this code to change font of newtab and make it transparent:</p>
-
-```css
-@import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@300&display=swap");
-
-body,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
-div {
-  font-family: "Comfortaa", sans-serif !important;
-  font-weight: 300 !important;
-  letter-spacing: 0.015em;
-  font-smooth: always;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition:
-    color 0.3s ease,
-    text-shadow 0.3s ease;
-}
-
-/* Light mode */
-@media (prefers-color-scheme: light) {
-  body,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  div {
-    color: #222222;
-    text-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
-  }
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  body,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  span,
-  div {
-    color: #e0e0e0;
-    text-shadow: 0 0 1px rgba(255, 255, 255, 0.2);
-  }
-}
-
-h1 {
-  font-weight: 400 !important;
-  letter-spacing: 0.025em;
-}
-
-p {
-  font-weight: 300 !important;
-  line-height: 1.6;
-  letter-spacing: 0.015em;
-}
-#background {
-  background-color: transparent !important;
-}
-#background {
-  background-image: none !important;
-  background-color: transparent !important;
-}
-.tabbing {
-  background-color: transparent !important;
-}
-body {
-  background-color: transparent !important;
-}
-#background-wrapper {
-  opacity: 0 !important;
-}
-```
-
-###
-
-<h3 align="left">5.  Using pinned extensions</h3>
-
-###
-
-<p align="left">• First pin an extension normally, it should be somewhere in the top bar like default zen<br><br>• Now, right click on the sidebar and go to customize toolbar mode, from there drag the extension from the top bar to above essentials (or you can say below the URLbar) it would look a bit weird but press save changes and it should look perfect<br><br>• In my personal opinion, place the bonjourr extension above essentials so you can easily open a new tab by clicking it</p>
+Pin extensions using Zen's extension menu. Zen controls their position for the current toolbar layout; Nebula styles the pinned buttons without moving the address bar or Essentials. Older instructions to drag those browser elements above Essentials do not apply to Zen 1.25b.
 
 <div align="center">
 
 <img height="400" src="https://github.com/user-attachments/assets/8121a9a4-e8ed-4c4e-8ed0-92bd775438bb" />
 
 </div>
-
-### 6. Add the extension [Zen Internet by Sameerasw](https://addons.mozilla.org/en-US/firefox/addon/zen-internet/?utm_source=addons.mozilla.org&utm_medium=referral&utm_content=search) (Optional)
-
-> This extension makes web pages transparent
-
-###
 
 <h2 align="left">Re-distribution info:</h2>
 

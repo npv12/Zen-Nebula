@@ -162,7 +162,7 @@
 
       // Compact mode detection
       this.compactObserver = Nebula.observePresence(
-        '[zen-compact-mode="true"]',
+        ':root[zen-compact-mode="true"]',
         "nebula-compact-mode",
       );
 
@@ -372,124 +372,6 @@
     }
   }
 
-  // ========== NebulaGradientSliderModule ==========
-  class NebulaGradientSliderModule {
-    constructor() {
-      this.root = document.documentElement;
-      this.gradientSlider = null;
-      this._patched = false;
-      this._sliderHandler = this.sync.bind(this);
-
-      // Store original methods without polluting prototype
-      this._origMethods = new WeakMap();
-    }
-
-    init() {
-      this._waitFor(
-        () => document.querySelector("#PanelUI-zen-gradient-generator-opacity"),
-        (slider) => {
-          this.gradientSlider = slider;
-          slider.min = 0.0; // force min opacity
-          slider.addEventListener("input", this._sliderHandler);
-
-          this.sync();
-          this._patchThemePicker();
-        },
-      );
-    }
-
-    _waitFor(fn, callback, maxRetries = 40) {
-      let retries = maxRetries;
-      const tryFind = () => {
-        const el = fn();
-        if (el) return callback(el);
-        if (retries-- > 0) {
-          Nebula.logger.debug?.(
-            `[GradientSlider] Waiting… retries left: ${retries}`,
-          );
-          requestAnimationFrame(tryFind);
-        } else {
-          Nebula.logger.error("❌ [GradientSlider] Target not found.");
-        }
-      };
-      tryFind();
-    }
-
-    sync() {
-      if (!this.gradientSlider) return;
-      const val = +this.gradientSlider.value;
-      this.root.style.setProperty(
-        "--nebula-gradient-opacity",
-        val === 0 ? "0" : null,
-      );
-      Nebula.logger.debug?.(`[GradientSlider] Sync → ${val}`);
-    }
-
-    _patchThemePicker() {
-      if (this._patched) return;
-
-      this._waitFor(
-        () =>
-          window.nsZenThemePicker?.prototype ||
-          window.browser?.gZenThemePicker?.constructor?.prototype,
-        (proto) => {
-          if (!proto?.blendWithWhiteOverlay) return;
-
-          // Save original
-          this._origMethods.set(proto, proto.blendWithWhiteOverlay);
-
-          const moduleInstance = this;
-
-          proto.blendWithWhiteOverlay = function (baseColor, opacity) {
-            const val = +moduleInstance.gradientSlider?.value ?? opacity;
-            if (val === 0) {
-              if (Array.isArray(baseColor)) {
-                return `rgba(${baseColor.join(",")},0)`;
-              }
-              if (
-                typeof baseColor === "string" &&
-                baseColor.startsWith("rgb")
-              ) {
-                return baseColor.replace(/rgb(a)?\(([^)]+)\)/, "rgba($2, 0)");
-              }
-              return "rgba(0,0,0,0)";
-            }
-            // Call the original method with the correct context
-            return moduleInstance._origMethods
-              .get(proto)
-              .call(this, baseColor, opacity);
-          };
-
-          this._patched = true;
-          Nebula.logger.log(
-            "✅ [GradientSlider] Patched blendWithWhiteOverlay",
-          );
-        },
-      );
-    }
-
-    destroy() {
-      if (this.gradientSlider) {
-        this.gradientSlider.removeEventListener("input", this._sliderHandler);
-        this.gradientSlider = null;
-      }
-
-      if (this._patched) {
-        const proto =
-          window.nsZenThemePicker?.prototype ||
-          window.browser?.gZenThemePicker?.constructor?.prototype;
-        if (proto && this._origMethods.has(proto)) {
-          proto.blendWithWhiteOverlay = this._origMethods.get(proto);
-          this._origMethods.delete(proto);
-        }
-        this._patched = false;
-      }
-
-      this.root.style.removeProperty("--nebula-gradient-opacity");
-      Nebula.logger.log("🧹 [GradientSlider] Destroyed");
-    }
-  }
-
   // ========== NebulaTitlebarBackgroundModule ==========
   class NebulaTitlebarBackgroundModule {
     constructor() {
@@ -523,7 +405,11 @@
       });
       this.browser.appendChild(this.overlay);
 
-      gZenCompactModeManager.addEventListener(this._compactCallback);
+      this.compactObserver = new MutationObserver(this._compactCallback);
+      this.compactObserver.observe(this.root, {
+        attributes: true,
+        attributeFilter: ["nebula-compact-mode"],
+      });
 
       if (this.root.hasAttribute("nebula-compact-mode")) {
         this.startLiveTracking();
@@ -622,7 +508,8 @@
     }
 
     destroy() {
-      gZenCompactModeManager.removeEventListener(this._compactCallback);
+      this.compactObserver?.disconnect();
+      this.compactObserver = null;
       this.stopLiveTracking();
       this.hideOverlay();
       this.overlay?.remove();
@@ -662,7 +549,11 @@
       });
       this.browser.appendChild(this.overlay);
 
-      gZenCompactModeManager.addEventListener(this._compactCallback);
+      this.compactObserver = new MutationObserver(this._compactCallback);
+      this.compactObserver.observe(this.root, {
+        attributes: true,
+        attributeFilter: ["nebula-compact-mode"],
+      });
 
       if (this.root.hasAttribute("nebula-compact-mode")) {
         this.startLiveTracking();
@@ -760,7 +651,8 @@
     }
 
     destroy() {
-      gZenCompactModeManager.removeEventListener(this._compactCallback);
+      this.compactObserver?.disconnect();
+      this.compactObserver = null;
       this.stopLiveTracking();
       this.hideOverlay();
       this.overlay?.remove();
@@ -909,166 +801,6 @@
       this.overlay?.remove();
       this.overlay = null;
       Nebula.logger.log("🧹 [URLBarBackground] Destroyed.");
-    }
-  }
-
-  // ========== NebulaMediaCoverArtModule ==========
-  class NebulaMediaCoverArtModule {
-    constructor() {
-      this.OVERLAY_ID = "Nebula-media-cover-art";
-      this.TOOLBAR_ITEM_SELECTOR = "#zen-media-controls-toolbar > toolbaritem";
-
-      this.lastArtworkUrl = null;
-      this.originalSetupMediaController = null;
-      this.overlay = null;
-      this._metadataChangeHandler = this._metadataChangeHandler.bind(this);
-    }
-
-    init() {
-      this._waitForController();
-    }
-
-    _waitForController() {
-      if (
-        typeof window.gZenMediaController?.setupMediaController === "function"
-      ) {
-        this._onControllerReady();
-      } else {
-        requestIdleCallback(() =>
-          setTimeout(() => this._waitForController(), 200),
-        ); // gentle polling
-      }
-    }
-
-    _onControllerReady() {
-      if (this.originalSetupMediaController) return;
-
-      this.originalSetupMediaController =
-        gZenMediaController.setupMediaController.bind(gZenMediaController);
-      gZenMediaController.setupMediaController =
-        this._setupMediaControllerPatcher.bind(this);
-
-      const initialController = gZenMediaController._currentMediaController;
-      if (initialController) {
-        this._attachMetadataHandler(initialController);
-        this._setBackgroundFromMetadata(initialController);
-      } else {
-        this._manageOverlayVisibility(false);
-      }
-
-      Nebula.logger.log("✅ [MediaCoverArt] Hooked into MediaPlayer.");
-    }
-
-    _setupMediaControllerPatcher(controller, browser) {
-      if (controller) {
-        this._attachMetadataHandler(controller);
-        this._setBackgroundFromMetadata(controller);
-      }
-      return this.originalSetupMediaController(controller, browser);
-    }
-
-    _attachMetadataHandler(controller) {
-      controller.removeEventListener(
-        "metadatachange",
-        this._metadataChangeHandler,
-      );
-      controller.addEventListener(
-        "metadatachange",
-        this._metadataChangeHandler,
-      );
-    }
-
-    _metadataChangeHandler(event) {
-      const controller = event.target;
-      if (controller && typeof controller.getMetadata === "function") {
-        this._setBackgroundFromMetadata(controller);
-      } else {
-        this._cleanupToDefaultState();
-      }
-    }
-
-    _setBackgroundFromMetadata(controller) {
-      const metadata = controller?.getMetadata?.();
-      const artwork = metadata?.artwork;
-
-      if (!Array.isArray(artwork) || !artwork.length) {
-        return this._cleanupToDefaultState();
-      }
-
-      const sorted = [...artwork].sort((a, b) => {
-        const [aw, ah] = a.sizes?.split("x").map(Number) || [0, 0];
-        const [bw, bh] = b.sizes?.split("x").map(Number) || [0, 0];
-        return bw * bh - aw * ah;
-      });
-
-      const coverUrl = sorted[0]?.src || null;
-      if (coverUrl === this.lastArtworkUrl) return;
-
-      this.lastArtworkUrl = coverUrl;
-      this._ensureOverlayElement();
-      this._updateOverlayStyle(coverUrl);
-    }
-
-    _ensureOverlayElement() {
-      if (this.overlay) return;
-
-      const toolbarItem = document.querySelector(this.TOOLBAR_ITEM_SELECTOR);
-      if (!toolbarItem) return;
-
-      this.overlay = document.createElement("div");
-      this.overlay.id = this.OVERLAY_ID;
-      toolbarItem.prepend(this.overlay);
-    }
-
-    _updateOverlayStyle(coverUrl) {
-      if (!this.overlay) return;
-
-      if (coverUrl) {
-        if (this.overlay.style.backgroundImage !== `url("${coverUrl}")`) {
-          this.overlay.style.backgroundImage = `url("${coverUrl}")`;
-        }
-        this.overlay.classList.add("visible");
-      } else {
-        this._cleanupToDefaultState();
-      }
-    }
-
-    _manageOverlayVisibility(show) {
-      if (!this.overlay) return;
-
-      if (show) {
-        this.overlay.classList.add("visible");
-      } else {
-        this.overlay.classList.remove("visible");
-        this.overlay.style.backgroundImage = "none";
-      }
-    }
-
-    _cleanupToDefaultState() {
-      this.lastArtworkUrl = null;
-      this._manageOverlayVisibility(false);
-      this.overlay?.remove();
-      this.overlay = null;
-    }
-
-    destroy() {
-      if (this.originalSetupMediaController) {
-        gZenMediaController.setupMediaController =
-          this.originalSetupMediaController;
-        this.originalSetupMediaController = null;
-      }
-
-      const current = gZenMediaController?._currentMediaController;
-      if (current) {
-        current.removeEventListener(
-          "metadatachange",
-          this._metadataChangeHandler,
-        );
-      }
-
-      this._cleanupToDefaultState();
-
-      Nebula.logger.log("🧹 [MediaCoverArt] Destroyed.");
     }
   }
 
@@ -1428,11 +1160,9 @@
 
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
-  Nebula.register(NebulaGradientSliderModule);
   Nebula.register(NebulaTitlebarBackgroundModule);
   //Nebula.register(NebulaNavbarBackgroundModule); NOT NEEDED ANYMORE
   Nebula.register(NebulaURLBarBackgroundModule);
-  Nebula.register(NebulaMediaCoverArtModule);
   Nebula.register(NebulaMenuModule);
   Nebula.register(NebulaCtrlTabDualBackgroundModule);
 

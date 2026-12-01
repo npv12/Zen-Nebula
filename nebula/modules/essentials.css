@@ -1,59 +1,15 @@
 /* -------------------------- ESSENTIALS -------------------------- */
 
-.zen-essentials-container .tabbrowser-tab {
-  .tab-background {
-    background-color: var(--nebula-color) !important;
-    box-shadow: 0 0 3px transparent !important;
-    border-radius: calc(var(--nebula-border-radius) + 1px) !important;
-  }
-
-  &:hover .tab-background {
-    background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
-  }
-
-  @media (-moz-pref("zen.theme.essentials-favicon-bg")) {
-    .tab-background::after {
-      content: "" !important;
-      position: absolute !important;
-      left: 0 !important;
-      top: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      display: block !important;
-      z-index: -1 !important;
-    }
-  }
+.zen-essentials-container {
+  --min-essentials-width-wrap: var(--nebula-essentials-width) !important;
 }
 
-.zen-essentials-container {
+:root[zen-sidebar-expanded="true"]
+  .zen-essentials-container[data-hack-type="3"] {
   grid-template-columns: repeat(
     auto-fit,
-    minmax(var(--nebula-essentials-width), auto)
+    minmax(max(25%, var(--min-essentials-width-wrap)), 1fr)
   ) !important;
-
-  .tabbrowser-tab {
-    overflow: visible !important;
-
-    &[selected],
-    &[visuallyselected] {
-      .tab-icon-image {
-        filter: drop-shadow(0 0 4px var(--nebula-color-shadow));
-      }
-
-      > .tab-stack > .tab-background {
-        border: none !important;
-
-        &::before {
-          opacity: 0 !important;
-        }
-
-        &::after {
-          filter: saturate(200%) blur(13.5px) contrast(110%) !important;
-        }
-      }
-    }
-  }
 }
 
 #zen-main-app-wrapper:not(:has(#zen-welcome)) {
@@ -91,16 +47,10 @@
   }
 }
 
-.collapsed-toolbar .essential-item {
-  justify-content: center; /* Ensures items are centered */
-  align-items: center;
-  margin: auto; /* Adjust if needed */
-}
-
 /* -------------------------- ANIMATIONS FOR ESSENTIALS -------------------------- */
 
 #zen-main-app-wrapper {
-  .tabbrowser-tab {
+  .tabbrowser-tab:not([zen-essential="true"]) {
     scale: unset !important;
 
     &[zen-glance-tab] {

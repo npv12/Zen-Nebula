@@ -5,14 +5,11 @@
   background: var(--nebula-ui-tint) !important;
 }
 
-/* Website background tint */
-browser[transparent="true"] {
-  background: var(--nebula-website-tint) !important;
-}
-
-/* Hide identity label for Bonjourr */
-#identity-icon-label[value="Extension (Bonjourr · Minimalist Startpage)"] {
-  display: none !important;
+/* With page transparency disabled, Zen only marks its empty placeholder transparent. */
+@media not (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  #tabbrowser-tabpanels .browserSidebarContainer {
+    --zen-transparent-browser-background: var(--nebula-website-tint) !important;
+  }
 }
 
 /* Global overrides */
@@ -33,7 +30,7 @@ browser {
 /* ---------------------- TABS: NO SHADOW ---------------------- */
 
 @media (-moz-pref("nebula-tabs-no-shadow")) {
-  hbox.browserSidebarContainer,
+  .browserSidebarContainer,
   #zen-tabbox-wrapper {
     box-shadow: none !important;
   }
@@ -42,7 +39,7 @@ browser {
 /* ---------------------- NOGAPS MOD ---------------------- */
 
 @media (-moz-pref("nebula-nogaps-mod")) {
-  hbox.browserSidebarContainer,
+  .browserSidebarContainer,
   #zen-tabbox-wrapper {
     box-shadow: none !important;
   }
@@ -82,20 +79,28 @@ browser {
       height: 0.1px !important;
     }
 
-    #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
-      height: 34px !important;
+    #zen-appcontent-navbar-wrapper:is(
+      [zen-has-hover],
+      [has-popup-menu],
+      [zen-compact-mode-active]
+    ) {
+      height: var(--zen-toolbar-height) !important;
     }
   }
 
   @media -moz-pref("zen.view.compact.hide-toolbar") {
-    :root[zen-compact-mode="true"] {
+    :root[zen-compact-mode="true"]:not([zen-single-toolbar="true"]) {
       #zen-appcontent-navbar-wrapper {
         min-height: 0.1px !important;
         height: 0.1px !important;
       }
 
-      #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
-        height: 38px !important;
+      #zen-appcontent-navbar-wrapper:is(
+        [zen-has-hover],
+        [has-popup-menu],
+        [zen-compact-mode-active]
+      ) {
+        height: var(--zen-toolbar-height-with-bookmarks) !important;
       }
     }
   }
@@ -121,16 +126,6 @@ browser {
   .zen-split-view-splitter:hover {
     background: var(--zen-primary-color) !important;
     filter: brightness(0.5);
-  }
-
-  .zen-split-view-splitter[orient="vertical"] {
-    width: 5px !important;
-    margin-left: -3px !important;
-  }
-
-  .zen-split-view-splitter[orient="horizontal"] {
-    height: 5px !important;
-    margin-top: 3px !important;
   }
 }
 
@@ -191,7 +186,7 @@ browser {
 }
 
 #ctrlTab-panel {
-  --panel-background: var(--nebula-color-glass) !important;
+  --panel-background-color: var(--nebula-color-glass) !important;
 
   border-radius: calc(var(--nebula-border-radius) + 4px) !important;
   scale: 0.7;
@@ -249,4 +244,42 @@ browser {
   border-radius: var(--nebula-border-radius) !important;
   transform: scale(1.05);
   box-shadow: 0 6px 20px var(--nebula-color-shadow) !important;
+}
+
+@media (-moz-pref("layout.css.corner-shape.enabled")) {
+  .tabbrowser-tab:not([zen-essential="true"]),
+  .tabbrowser-tab:not([zen-essential="true"])::before,
+  .tabbrowser-tab:not([zen-essential="true"]) .tab-stack,
+  .tabbrowser-tab:not([zen-essential="true"]) .tab-background,
+  .tabbrowser-tab:not([zen-essential="true"]) .tab-background::before,
+  .tabbrowser-tab:not([zen-essential="true"]) .tab-background::after,
+  .tab-group-container,
+  .tab-group-label-container::before,
+  .zen-current-workspace-indicator::before,
+  .zen-workspace-creation-name-wrapper,
+  .zen-workspace-creation-profile-wrapper,
+  .zen-workspace-creation-edit-theme-button,
+  #zen-workspaces-button,
+  #zen-workspaces-button toolbarbutton,
+  .urlbar-background,
+  #urlbar[open],
+  #titlebar > .zen-browser-generic-background,
+  #Nebula-titlebar-background,
+  .zen-media-card,
+  #customization-container,
+  findbar,
+  .ctrlTab-preview-inner,
+  #zen-settings-window .zen-settings-card,
+  #zen-settings-window .zen-settings-category {
+    corner-shape: round !important;
+  }
+}
+
+#zen-settings-window {
+  background: var(--zen-settings-background) !important;
+}
+
+#zen-settings-window .zen-settings-card,
+#zen-settings-window .zen-settings-category[aria-selected="true"] {
+  border-radius: var(--nebula-border-radius, 13px) !important;
 }
