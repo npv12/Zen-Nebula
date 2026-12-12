@@ -1669,6 +1669,33 @@
     }
   }
 
+  // ========== NebulaPrefDefaultsModule ==========
+  class NebulaPrefDefaultsModule {
+    init() {
+      // Dropdown defaults only reach prefs.js when the Sine settings pane
+      // renders, but the CSS gates for default-on features need real values
+      // from first paint: an unset int pref reads as 0 in -moz-pref(), which
+      // would switch them off. Fill in missing defaults once; explicit user
+      // choices (including 0) are left alone.
+      const defaults = {
+        "nebula-urlbar-loading-line": 1,
+        "nebula-media-glow": 1,
+        "nebula-essentials-style": 1,
+      };
+      try {
+        const PREF_INVALID = Ci.nsIPrefService.PREF_INVALID;
+        for (const [name, value] of Object.entries(defaults)) {
+          if (Services.prefs.getPrefType(name) === PREF_INVALID) {
+            Services.prefs.setIntPref(name, value);
+          }
+        }
+        Nebula.logger.log("✅ [PrefDefaults] Applied.");
+      } catch (err) {
+        Nebula.logger.warn(`⚠️ [PrefDefaults] Failed: ${err}`);
+      }
+    }
+  }
+
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
   Nebula.register(NebulaTitlebarBackgroundModule);
@@ -1676,6 +1703,7 @@
   Nebula.register(NebulaURLBarBackgroundModule);
   Nebula.register(NebulaMenuModule);
   Nebula.register(NebulaCtrlTabDualBackgroundModule);
+  Nebula.register(NebulaPrefDefaultsModule);
   Nebula.register(NebulaLoadingLineModule);
   Nebula.register(NebulaMediaGlowModule);
 
