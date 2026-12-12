@@ -53,9 +53,9 @@ Follow these steps to install and apply the **Nebula** theme to Zen Browser:
 
 For macOS, the native **Nebula Update.pkg** builder is maintained with the [shared installer source in npv12/Sine](https://github.com/npv12/Sine/tree/main/scripts/macos). It updates an existing Sine-managed Nebula installation and preserves your theme configuration.
 
-This fork follows Zen's native gradient picker and media-card player. It does not patch the retired gradient-opacity API or add custom media cover art.
+This fork follows Zen's native gradient picker and media-card player. It does not patch the retired gradient-opacity API.
 
-Essential tabs use Dia-style tiles (grey selected tile over Zen's blurred favicon colour). The media card gets a hover glow tinted from the track artwork's colours without changing Zen's displayed icon, and the address bar shows a blue loading line while pages load. The standalone settings window stays opaque, and expanded workspace buttons use tighter spacing.
+Essential tabs use Dia-style tiles (grey selected tile over Zen's blurred favicon colour). The media card shows the track artwork in a rounded tile with a soft glow and hover wash tinted from the artwork's colours (Zen's favicon tile when a source provides no artwork), and the address bar shows a blue loading line while pages load. The standalone settings window stays opaque, and expanded workspace buttons use tighter spacing.
 
 1. 📝 **Install Sine**
    - Go to [Sine's Github](https://github.com/CosmoCreeper/Sine/tree/main) and follow its installation process.

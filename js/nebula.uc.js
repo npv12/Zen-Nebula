@@ -1479,8 +1479,13 @@
           if (this.focusButton) {
             if (art) {
               this.focusButton.setAttribute("nebula-art", art);
+              this.focusButton.style.setProperty(
+                "--nebula-media-art",
+                `url("${art.replace(/"/g, "%22")}")`,
+              );
             } else {
               this.focusButton.removeAttribute("nebula-art");
+              this.focusButton.style.removeProperty("--nebula-media-art");
             }
           }
           if (this.element) {

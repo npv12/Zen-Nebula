@@ -66,6 +66,27 @@
   }
 }
 
+.zen-media-focus-button {
+  display: flex !important;
+}
+
+.zen-media-focus-button[nebula-art] {
+  padding: 0 !important;
+}
+
+.zen-media-focus-button[nebula-art] > .toolbarbutton-icon,
+.zen-media-focus-button[nebula-art] image {
+  list-style-image: none !important;
+  background: var(--nebula-media-art) center / cover no-repeat !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--nebula-media-glow-a) 45%, transparent);
+}
+
 .zen-media-card .toolbarbutton-1 {
   transition:
     opacity 0.3s ease-in-out,
