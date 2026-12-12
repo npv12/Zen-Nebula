@@ -122,6 +122,51 @@
   }
 }
 
+/* -------------------------- DIA ESSENTIALS TILES -------------------------- */
+
+@media not (-moz-pref("nebula-essentials-style", 0)) {
+  .tabbrowser-tab[zen-essential="true"]:not([visuallyselected])
+    > .tab-stack
+    > .tab-background {
+    background: light-dark(
+      rgb(255 255 255 / 50%),
+      rgb(255 255 255 / 13%)
+    ) !important;
+  }
+
+  .tabbrowser-tab[zen-essential="true"]:not([visuallyselected]):hover
+    > .tab-stack
+    > .tab-background {
+    background: light-dark(
+      rgb(255 255 255 / 72%),
+      rgb(255 255 255 / 16%)
+    ) !important;
+  }
+
+  @media -moz-pref("zen.theme.essentials-favicon-bg") {
+    .tabbrowser-tab[zen-essential="true"][visuallyselected]
+      > .tab-stack
+      > .tab-background {
+      --zen-essential-bg-margin: 3px !important;
+      --zen-essential-tab-selected-bg: light-dark(
+        rgb(255 255 255 / 82%),
+        rgb(92 92 94 / 72%)
+      ) !important;
+      --zen-essential-tab-selected-bg-hover: light-dark(
+        rgb(255 255 255 / 90%),
+        rgb(102 102 104 / 66%)
+      ) !important;
+
+      box-shadow: inset 0 0 0 1px
+        light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 16%)) !important;
+
+      &::after {
+        filter: blur(9px) saturate(2.4) brightness(1.15) !important;
+      }
+    }
+  }
+}
+
 @media (-moz-pref("nebula-essentials-gray-icons")) {
   .zen-essentials-container .tab-icon-image {
     filter: grayscale(100%) contrast(75%) !important;

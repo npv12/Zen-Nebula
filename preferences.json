@@ -63,6 +63,19 @@
     ]
   },
   {
+    "type": "dropdown",
+    "property": "nebula-urlbar-loading-line",
+    "label": "URL Bar Loading Line",
+    "value": "number",
+    "defaultValue": 1,
+    "placeholder": false,
+    "options": [
+      { "label": "Off", "value": 0 },
+      { "label": "Zia Blue", "value": 1 },
+      { "label": "Zen Accent Color", "value": 2 }
+    ]
+  },
+  {
     "type": "separator",
     "label": "🔖 Bookmark bar",
     "margin": "15px 0 15px 0"
@@ -111,6 +124,19 @@
       { "label": "None", "value": 0 },
       { "label": "Zen color", "value": 1 },
       { "label": "Tab Icon Color", "value": 2 }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-media-glow",
+    "label": "Media Card Glow",
+    "value": "number",
+    "defaultValue": 1,
+    "placeholder": false,
+    "options": [
+      { "label": "Off", "value": 0 },
+      { "label": "Artwork Colors", "value": 1 }
     ],
     "margin": "12px 0"
   },
@@ -218,6 +244,19 @@
     "type": "checkbox",
     "property": "nebula-essentials-gray-icons",
     "label": "Enable gray out essentials icons when idle",
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-essentials-style",
+    "label": "Essentials Style",
+    "value": "number",
+    "defaultValue": 1,
+    "placeholder": false,
+    "options": [
+      { "label": "Native", "value": 0 },
+      { "label": "Dia Tiles", "value": 1 }
+    ],
     "margin": "12px 0"
   },
   {
@@ -391,6 +430,13 @@
     "label": "Color of Shadows (dark)",
     "defaultValue": "rgba(0, 0, 0, 0.55)",
     "placeholder": "rgba(0, 0, 0, 0.55)"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-loading-color",
+    "label": "Loading Line Color",
+    "defaultValue": "rgb(90, 185, 245)",
+    "placeholder": "rgb(90, 185, 245)"
   },
   {
     "type": "separator",

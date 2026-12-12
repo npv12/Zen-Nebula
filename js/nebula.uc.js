@@ -1158,6 +1158,517 @@
     }
   }
 
+  // ========== NebulaLoadingLineModule ==========
+  class NebulaLoadingLineModule {
+    constructor() {
+      this.root = document.documentElement;
+      this.urlbar = document.getElementById("urlbar");
+      this.loader = {
+        shown: 0,
+        target: 0,
+        active: false,
+        finishing: false,
+        estimateTimer: null,
+        hideTimer: null,
+        frame: null,
+      };
+      this._waitTimer = null;
+      this._destroyed = false;
+
+      this.onTabSelect = this.onTabSelect.bind(this);
+      this._animate = this._animate.bind(this);
+
+      this.progressListener = {
+        onStateChange: (browser, webProgress, request, stateFlags) => {
+          const { STATE_START, STATE_STOP, STATE_IS_WINDOW } =
+            Ci.nsIWebProgressListener;
+          if (!webProgress.isTopLevel || !(stateFlags & STATE_IS_WINDOW)) {
+            return;
+          }
+          if (!this.enabled() || browser !== gBrowser.selectedBrowser) {
+            return;
+          }
+          if (stateFlags & STATE_START) {
+            this._start();
+          } else if (stateFlags & STATE_STOP) {
+            if (this._isErrorPage(browser)) {
+              this._cancel();
+            } else {
+              this._finish();
+            }
+          }
+        },
+        onProgressChange: (
+          browser,
+          webProgress,
+          request,
+          curSelf,
+          maxSelf,
+          curTotal,
+          maxTotal,
+        ) => {
+          if (browser === gBrowser.selectedBrowser && maxTotal > 0) {
+            this._reportReal(curTotal / maxTotal);
+          }
+        },
+      };
+    }
+
+    enabled() {
+      try {
+        return Services.prefs.getIntPref("nebula-urlbar-loading-line", 1) !== 0;
+      } catch {
+        return true;
+      }
+    }
+
+    init() {
+      if (!this.urlbar) {
+        Nebula.logger.warn("⚠️ [LoadingLine] URL bar not found.");
+        return;
+      }
+      const ready = () => {
+        if (this._destroyed) {
+          return;
+        }
+        gBrowser.tabContainer.addEventListener("TabSelect", this.onTabSelect);
+        gBrowser.addTabsProgressListener(this.progressListener);
+        Nebula.logger.log("✅ [LoadingLine] Tracking initialized.");
+      };
+      if (window.gBrowser?.tabContainer) {
+        ready();
+      } else {
+        this._waitTimer = setInterval(() => {
+          if (window.gBrowser?.tabContainer) {
+            clearInterval(this._waitTimer);
+            this._waitTimer = null;
+            ready();
+          }
+        }, 50);
+      }
+    }
+
+    onTabSelect() {
+      if (!this.enabled()) {
+        this._cancel();
+        return;
+      }
+      const browser = gBrowser.selectedBrowser;
+      if (this._isLoading(browser) && !this._isErrorPage(browser)) {
+        this._start(0.25, true);
+      } else {
+        this._cancel();
+      }
+    }
+
+    _isLoading(browser) {
+      if (!browser) {
+        return false;
+      }
+      if (gBrowser.getTabForBrowser(browser)?.hasAttribute("busy")) {
+        return true;
+      }
+      try {
+        return !!browser.webProgress?.isLoadingDocument;
+      } catch {
+        return false;
+      }
+    }
+
+    _isErrorPage(browser) {
+      const spec = browser?.documentURI?.spec || "";
+      return (
+        spec.includes("about:neterror") || spec.includes("about:certerror")
+      );
+    }
+
+    _draw() {
+      this.urlbar?.style.setProperty(
+        "--nebula-load-progress",
+        this.loader.shown.toFixed(4),
+      );
+    }
+
+    _run() {
+      if (!this.loader.frame) {
+        this.loader.frame = requestAnimationFrame(this._animate);
+      }
+    }
+
+    _animate() {
+      const loader = this.loader;
+      loader.frame = null;
+      const diff = loader.target - loader.shown;
+      const next =
+        loader.shown +
+        (Math.abs(diff) < 0.001
+          ? diff
+          : diff * (loader.finishing ? 0.3 : 0.12));
+      loader.shown = Math.max(loader.shown, next);
+      this._draw();
+      if (loader.finishing && loader.shown >= 0.999) {
+        loader.finishing = false;
+        loader.hideTimer = setTimeout(() => {
+          this.root.removeAttribute("nebula-loading");
+        }, 150);
+        return;
+      }
+      if (loader.active || loader.finishing) {
+        this._run();
+      }
+    }
+
+    _stopTimers() {
+      clearInterval(this.loader.estimateTimer);
+      clearTimeout(this.loader.hideTimer);
+      this.loader.estimateTimer = null;
+      this.loader.hideTimer = null;
+    }
+
+    _start(from = 0.02, fresh = false) {
+      const loader = this.loader;
+      const stillShowing =
+        loader.active ||
+        loader.finishing ||
+        this.root.hasAttribute("nebula-loading");
+      this._stopTimers();
+      loader.active = true;
+      loader.finishing = false;
+      if (fresh || !stillShowing) {
+        loader.shown = from;
+        loader.target = Math.max(from, 0.25);
+        this._draw();
+      } else {
+        loader.target = Math.max(loader.target, loader.shown, from);
+      }
+      this.root.setAttribute("nebula-loading", "true");
+      loader.estimateTimer = setInterval(() => {
+        if (loader.target < 0.9) {
+          loader.target += (0.9 - loader.target) * 0.06;
+        }
+      }, 250);
+      this._run();
+    }
+
+    _reportReal(fraction) {
+      const loader = this.loader;
+      if (loader.active && fraction > loader.target) {
+        loader.target = Math.min(0.95, fraction);
+      }
+    }
+
+    _finish() {
+      const loader = this.loader;
+      if (!loader.active) {
+        return;
+      }
+      this._stopTimers();
+      loader.active = false;
+      loader.finishing = true;
+      loader.target = 1;
+      this._run();
+    }
+
+    _cancel() {
+      const loader = this.loader;
+      this._stopTimers();
+      loader.active = false;
+      loader.finishing = false;
+      this.root.removeAttribute("nebula-loading");
+    }
+
+    destroy() {
+      this._destroyed = true;
+      if (this._waitTimer) {
+        clearInterval(this._waitTimer);
+      }
+      this._stopTimers();
+      if (this.loader.frame) {
+        cancelAnimationFrame(this.loader.frame);
+      }
+      if (window.gBrowser?.tabContainer) {
+        gBrowser.tabContainer.removeEventListener(
+          "TabSelect",
+          this.onTabSelect,
+        );
+      }
+      try {
+        gBrowser?.removeTabsProgressListener?.(this.progressListener);
+      } catch {}
+      this.root.removeAttribute("nebula-loading");
+      this.urlbar?.style.removeProperty("--nebula-load-progress");
+      Nebula.logger.log("🧹 [LoadingLine] Destroyed.");
+    }
+  }
+
+  // ========== NebulaMediaGlowModule ==========
+  class NebulaMediaGlowModule {
+    constructor() {
+      this.toolbar = document.getElementById("zen-media-controls-toolbar");
+      this.colorCache = new Map();
+      this.observer = null;
+      this.frame = null;
+      this.patchedProto = null;
+      this.originalUpdateIcon = null;
+      this._destroyed = false;
+
+      this.refresh = this.refresh.bind(this);
+    }
+
+    enabled() {
+      try {
+        return Services.prefs.getIntPref("nebula-media-glow", 1) !== 0;
+      } catch {
+        return true;
+      }
+    }
+
+    init() {
+      if (!this.toolbar) {
+        Nebula.logger.warn("⚠️ [MediaGlow] Media toolbar not found.");
+        return;
+      }
+      this.observer = new MutationObserver(() => {
+        if (!this.frame) {
+          this.frame = requestAnimationFrame(() => {
+            this.frame = null;
+            this.refresh();
+          });
+        }
+      });
+      this.observer.observe(this.toolbar, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["src", "style", "hidden"],
+      });
+      this.refresh();
+      Nebula.logger.log("✅ [MediaGlow] Tracking initialized.");
+    }
+
+    _bestArtwork(artwork) {
+      if (!Array.isArray(artwork)) {
+        return "";
+      }
+      const usable = artwork.filter(
+        (a) =>
+          a?.src &&
+          !/^(jar|chrome|resource|moz-src):/i.test(a.src) &&
+          !/defaultFavicon|globe/i.test(a.src),
+      );
+      if (!usable.length) {
+        return "";
+      }
+      const area = (a) =>
+        Math.max(
+          0,
+          ...String(a.sizes || "")
+            .split(/\s+/)
+            .map((size) =>
+              size
+                .split("x")
+                .reduce((w, h) => (parseInt(w) || 0) * (parseInt(h) || 0)),
+            ),
+        );
+      return usable.sort((x, y) => area(y) - area(x))[0]?.src || "";
+    }
+
+    _installIconPatch() {
+      let front;
+      try {
+        front = window.gZenMediaController?.frontCard;
+      } catch {
+        return;
+      }
+      const proto = front && Object.getPrototypeOf(front);
+      if (
+        !proto ||
+        typeof proto.updateIcon !== "function" ||
+        proto.updateIcon.__nebula
+      ) {
+        return;
+      }
+      const original = proto.updateIcon;
+      const mod = this;
+      const patched = function () {
+        original.call(this);
+        try {
+          const art = mod._bestArtwork(
+            this.controller?.getMetadata?.()?.artwork,
+          );
+          if (this.focusButton) {
+            if (art) {
+              this.focusButton.setAttribute("nebula-art", art);
+            } else {
+              this.focusButton.removeAttribute("nebula-art");
+            }
+          }
+          if (this.element) {
+            this.element.__nebulaCard = this;
+          }
+        } catch {}
+      };
+      patched.__nebula = true;
+      proto.updateIcon = patched;
+      this.patchedProto = proto;
+      this.originalUpdateIcon = original;
+      try {
+        front.updateIcon();
+      } catch {}
+    }
+
+    _boost([r, g, b]) {
+      const avg = (r + g + b) / 3;
+      const k = 1.6;
+      return [r, g, b].map((v) =>
+        Math.max(0, Math.min(255, Math.round(avg + (v - avg) * k))),
+      );
+    }
+
+    _readPixels(url, size) {
+      return new Promise((resolve) => {
+        if (!url) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElementNS(
+              "http://www.w3.org/1999/xhtml",
+              "canvas",
+            );
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, size, size);
+            resolve(ctx.getImageData(0, 0, size, size).data);
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async _readArtColors(url) {
+      const size = 24;
+      const data = await this._readPixels(url, size);
+      if (!data) {
+        return null;
+      }
+      const halves = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const i = (y * size + x) * 4;
+          if (data[i + 3] < 128) {
+            continue;
+          }
+          const h = halves[x < size / 2 ? 0 : 1];
+          h[0] += data[i];
+          h[1] += data[i + 1];
+          h[2] += data[i + 2];
+          h[3]++;
+        }
+      }
+      const colors = halves.map((h) =>
+        h[3] ? this._boost([h[0] / h[3], h[1] / h[3], h[2] / h[3]]) : null,
+      );
+      if (!colors[0] && !colors[1]) {
+        return null;
+      }
+      const a = colors[0] || colors[1];
+      const b = colors[1] || colors[0];
+      return [`rgb(${a.join(", ")})`, `rgb(${b.join(", ")})`];
+    }
+
+    _cachedColors(url) {
+      if (!this.colorCache.has(url)) {
+        this.colorCache.set(url, this._readArtColors(url));
+      }
+      return this.colorCache.get(url);
+    }
+
+    _urlFromButton(button) {
+      const art = button.getAttribute("nebula-art");
+      if (art) {
+        return art;
+      }
+      const style =
+        button.style.listStyleImage ||
+        getComputedStyle(button).listStyleImage ||
+        "";
+      const match = String(style).match(/url\(["']?(.*?)["']?\)/);
+      const url = match ? match[1] : "";
+      if (!url || url.startsWith("page-icon:")) {
+        return "";
+      }
+      return url;
+    }
+
+    async _updateCard(card) {
+      const button = card.querySelector(".zen-media-focus-button");
+      if (!button) {
+        return;
+      }
+      const url = this._urlFromButton(button);
+      if (!url || card.__nebulaGlowUrl === url) {
+        return;
+      }
+      card.__nebulaGlowUrl = url;
+      const colors = await this._cachedColors(url);
+      if (this._destroyed || card.__nebulaGlowUrl !== url) {
+        return;
+      }
+      if (colors) {
+        card.style.setProperty("--nebula-media-glow-a", colors[0]);
+        card.style.setProperty("--nebula-media-glow-b", colors[1]);
+      } else {
+        card.style.removeProperty("--nebula-media-glow-a");
+        card.style.removeProperty("--nebula-media-glow-b");
+      }
+    }
+
+    refresh() {
+      if (this._destroyed || !this.toolbar) {
+        return;
+      }
+      if (!this.enabled()) {
+        return;
+      }
+      this._installIconPatch();
+      for (const card of this.toolbar.querySelectorAll(".zen-media-card")) {
+        this._updateCard(card);
+      }
+    }
+
+    destroy() {
+      this._destroyed = true;
+      this.observer?.disconnect();
+      if (this.frame) {
+        cancelAnimationFrame(this.frame);
+      }
+      if (
+        this.patchedProto &&
+        this.patchedProto.updateIcon?.__nebula &&
+        this.originalUpdateIcon
+      ) {
+        this.patchedProto.updateIcon = this.originalUpdateIcon;
+      }
+      this.patchedProto = null;
+      this.originalUpdateIcon = null;
+      this.toolbar?.querySelectorAll(".zen-media-card").forEach((card) => {
+        card.style.removeProperty("--nebula-media-glow-a");
+        card.style.removeProperty("--nebula-media-glow-b");
+      });
+      Nebula.logger.log("🧹 [MediaGlow] Destroyed.");
+    }
+  }
+
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
   Nebula.register(NebulaTitlebarBackgroundModule);
@@ -1165,6 +1676,8 @@
   Nebula.register(NebulaURLBarBackgroundModule);
   Nebula.register(NebulaMenuModule);
   Nebula.register(NebulaCtrlTabDualBackgroundModule);
+  Nebula.register(NebulaLoadingLineModule);
+  Nebula.register(NebulaMediaGlowModule);
 
   // Start the core
   Nebula.init();

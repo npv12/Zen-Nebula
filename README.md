@@ -55,7 +55,7 @@ For macOS, the native **Nebula Update.pkg** builder is maintained with the [shar
 
 This fork follows Zen's native gradient picker and media-card player. It does not patch the retired gradient-opacity API or add custom media cover art.
 
-Essential tabs keep Zen's native favicon-colored selection edge instead of Nebula's glow. The standalone settings window stays opaque, and expanded workspace buttons use tighter spacing.
+Essential tabs use Dia-style tiles (grey selected tile over Zen's blurred favicon colour) by default, switchable back to Zen's native favicon-colored selection edge under **Essentials Style**. The media card gets a hover glow tinted from the track artwork's colours without changing Zen's displayed icon, and the address bar shows a blue loading line while pages load (both switchable in Nebula settings). The standalone settings window stays opaque, and expanded workspace buttons use tighter spacing.
 
 1. 📝 **Install Sine**
    - Go to [Sine's Github](https://github.com/CosmoCreeper/Sine/tree/main) and follow its installation process.

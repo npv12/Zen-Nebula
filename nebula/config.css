@@ -50,6 +50,13 @@ without searching through the code directly */
     var(--var-nebula-color-shadow-light),
     var(--var-nebula-color-shadow-dark)
   ) !important;
+  --nebula-loading-color: var(--var-nebula-loading-color) !important;
+}
+
+@media (-moz-pref("nebula-urlbar-loading-line", 2)) {
+  :root {
+    --nebula-loading-color: var(--zen-primary-color) !important;
+  }
 }
 
 /* DO NOT ADD OTHER CSS BELOW */
@@ -76,4 +83,5 @@ without searching through the code directly */
   --nebula-color-hover: light-dark(rgb(255 255 255 / 35%), rgb(0 0 0 / 45%));
   --nebula-color-selected: light-dark(rgb(255 255 255 / 45%), rgb(0 0 0 / 55%));
   --nebula-color-shadow: light-dark(rgb(255 255 255 / 5.5%), rgb(0 0 0 / 55%));
+  --nebula-loading-color: rgb(90 185 245);
 }
