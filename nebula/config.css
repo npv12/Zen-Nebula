@@ -50,13 +50,6 @@ without searching through the code directly */
     var(--var-nebula-color-shadow-light),
     var(--var-nebula-color-shadow-dark)
   ) !important;
-  --nebula-loading-color: var(--var-nebula-loading-color) !important;
-}
-
-@media (-moz-pref("nebula-urlbar-loading-line", 2)) {
-  :root {
-    --nebula-loading-color: var(--zen-primary-color) !important;
-  }
 }
 
 /* DO NOT ADD OTHER CSS BELOW */

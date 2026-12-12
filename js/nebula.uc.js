@@ -1185,7 +1185,7 @@
           if (!webProgress.isTopLevel || !(stateFlags & STATE_IS_WINDOW)) {
             return;
           }
-          if (!this.enabled() || browser !== gBrowser.selectedBrowser) {
+          if (browser !== gBrowser.selectedBrowser) {
             return;
           }
           if (stateFlags & STATE_START) {
@@ -1212,14 +1212,6 @@
           }
         },
       };
-    }
-
-    enabled() {
-      try {
-        return Services.prefs.getIntPref("nebula-urlbar-loading-line", 1) !== 0;
-      } catch {
-        return true;
-      }
     }
 
     init() {
@@ -1249,10 +1241,6 @@
     }
 
     onTabSelect() {
-      if (!this.enabled()) {
-        this._cancel();
-        return;
-      }
       const browser = gBrowser.selectedBrowser;
       if (this._isLoading(browser) && !this._isErrorPage(browser)) {
         this._start(0.25, true);
@@ -1413,14 +1401,6 @@
       this._destroyed = false;
 
       this.refresh = this.refresh.bind(this);
-    }
-
-    enabled() {
-      try {
-        return Services.prefs.getIntPref("nebula-media-glow", 1) !== 0;
-      } catch {
-        return true;
-      }
     }
 
     init() {
@@ -1637,9 +1617,6 @@
       if (this._destroyed || !this.toolbar) {
         return;
       }
-      if (!this.enabled()) {
-        return;
-      }
       this._installIconPatch();
       for (const card of this.toolbar.querySelectorAll(".zen-media-card")) {
         this._updateCard(card);
@@ -1669,33 +1646,6 @@
     }
   }
 
-  // ========== NebulaPrefDefaultsModule ==========
-  class NebulaPrefDefaultsModule {
-    init() {
-      // Dropdown defaults only reach prefs.js when the Sine settings pane
-      // renders, but the CSS gates for default-on features need real values
-      // from first paint: an unset int pref reads as 0 in -moz-pref(), which
-      // would switch them off. Fill in missing defaults once; explicit user
-      // choices (including 0) are left alone.
-      const defaults = {
-        "nebula-urlbar-loading-line": 1,
-        "nebula-media-glow": 1,
-        "nebula-essentials-style": 1,
-      };
-      try {
-        const PREF_INVALID = Ci.nsIPrefService.PREF_INVALID;
-        for (const [name, value] of Object.entries(defaults)) {
-          if (Services.prefs.getPrefType(name) === PREF_INVALID) {
-            Services.prefs.setIntPref(name, value);
-          }
-        }
-        Nebula.logger.log("✅ [PrefDefaults] Applied.");
-      } catch (err) {
-        Nebula.logger.warn(`⚠️ [PrefDefaults] Failed: ${err}`);
-      }
-    }
-  }
-
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
   Nebula.register(NebulaTitlebarBackgroundModule);
@@ -1703,7 +1653,6 @@
   Nebula.register(NebulaURLBarBackgroundModule);
   Nebula.register(NebulaMenuModule);
   Nebula.register(NebulaCtrlTabDualBackgroundModule);
-  Nebula.register(NebulaPrefDefaultsModule);
   Nebula.register(NebulaLoadingLineModule);
   Nebula.register(NebulaMediaGlowModule);
 
